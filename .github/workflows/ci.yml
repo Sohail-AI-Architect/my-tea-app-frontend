@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
+
+      - name: Setup Python (encoding/hygiene checks)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Encoding and hygiene sanity checks
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+
+          required = [
+              'README.md',
+              'LICENSE',
+              '.env.example',
+              '.gitignore',
+              '.gitattributes',
+              'package.json',
+              'package-lock.json',
+              'tsconfig.json',
+              'next.config.mjs',
+              'src/app/page.tsx',
+              'src/app/layout.tsx',
+              'src/app/globals.css',
+              'docs/screenshots/chat-desktop.png',
+              'docs/screenshots/chat-mobile.png',
+              '.github/workflows/ci.yml',
+          ]
+
+          errors = []
+          for name in required:
+              p = Path(name)
+              if not p.exists():
+                  errors.append(f'MISSING: {name}')
+              elif p.stat().st_size == 0:
+                  errors.append(f'EMPTY: {name}')
+
+          text_suffixes = {'.md','.ts','.tsx','.css','.mjs','.json','.yml','.yaml','.txt','.svg','.html'}
+          text_names = {'.gitignore','.gitattributes','.env.example','.eslintrc.json','LICENSE'}
+          skip_dirs = {'.git','node_modules','.next','out','build'}
+
+          for p in sorted(Path('.').rglob('*')):
+              if not p.is_file():
+                  continue
+              if any(part in skip_dirs for part in p.parts):
+                  continue
+              if p.suffix.lower() not in text_suffixes and p.name not in text_names:
+                  continue
+              b = p.read_bytes()
+              try:
+                  s = b.decode('utf-8')
+              except UnicodeDecodeError as e:
+                  errors.append(f'NOT_UTF8: {p.as_posix()}: {e}')
+                  continue
+              if '\ufffd' in s:
+                  errors.append(f'MOJIBAKE_REPLACEMENT_CHAR: {p.as_posix()}')
+              if b'\x00' in b:
+                  errors.append(f'NUL_BYTE: {p.as_posix()}')
+              if b.startswith(b'\xef\xbb\xbf'):
+                  errors.append(f'BOM: {p.as_posix()}')
+              if b'\r\n' in b:
+                  errors.append(f'CRLF: {p.as_posix()}')
+
+          tracked = subprocess.check_output(['git', 'ls-files'], text=True).splitlines()
+          for name in tracked:
+              base = Path(name).name
+              if base.startswith('.env') and base != '.env.example':
+                  errors.append(f'TRACKED_ENV_FILE: {name}')
+              if base.endswith('.log'):
+                  errors.append(f'TRACKED_LOG: {name}')
+
+          secret_patterns = [
+              re.compile(r'gsk_[A-Za-z0-9]{20,}'),
+              re.compile(r'sk-ant-[A-Za-z0-9_-]{20,}'),
+              re.compile(r'sk-[A-Za-z0-9]{32,}'),
+              re.compile(r'ghp_[A-Za-z0-9]{20,}'),
+              re.compile(r'AKIA[0-9A-Z]{16}'),
+              re.compile(r'-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'),
+          ]
+          for name in tracked:
+              p = Path(name)
+              if not p.is_file():
+                  continue
+              if p.suffix.lower() not in text_suffixes and p.name not in text_names:
+                  continue
+              try:
+                  text = p.read_text(encoding='utf-8')
+              except Exception:
+                  continue
+              for pat in secret_patterns:
+                  if pat.search(text):
+                      errors.append(f'POSSIBLE_SECRET: {name}')
+                      break
+
+          if errors:
+              print('FAILED')
+              for e in errors:
+                  print(' -', e)
+              sys.exit(1)
+
+          print('OK: encoding and hygiene sanity checks passed')
+          print(f'Checked {len(required)} required files and {len(tracked)} tracked files.')
+          PY
