@@ -80,14 +80,14 @@ export default function Home() {
       <div className="p-4 bg-white border-t">
         <div className="max-w-3xl mx-auto flex gap-2">
           <input 
-            className="flex-grow p-4 bg-gray-100 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition"
+            className="min-w-0 flex-1 p-4 bg-gray-100 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition"
             placeholder="Type your message here..." 
             value={input} 
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
           />
           <button 
-            className="bg-blue-600 text-white px-8 py-4 rounded-xl font-bold hover:bg-blue-700 transition active:scale-95 disabled:bg-gray-400" 
+            className="shrink-0 whitespace-nowrap bg-blue-600 text-white px-5 sm:px-8 py-4 rounded-xl font-bold hover:bg-blue-700 transition active:scale-95 disabled:bg-gray-400" 
             onClick={sendMessage}
             disabled={loading}
           >
