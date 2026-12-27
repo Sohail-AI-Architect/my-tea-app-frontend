@@ -1,13 +1,13 @@
 # Tea App AI Assistant — Frontend
 
-![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=nextdotjs&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![CI](https://github.com/Sohail-AI-Architect/my-tea-app-frontend/actions/workflows/ci.yml/badge.svg)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://my-tea-app-psi.vercel.app)
 
-A clean, responsive AI chat frontend for the Tea App AI Assistant, built with Next.js 14 (App Router), React 18, TypeScript, and Tailwind CSS. It connects to an AI backend through a single configurable URL (`NEXT_PUBLIC_API_URL`) and renders replies in a modern chat interface.
+A clean, responsive AI chat frontend for the Tea App AI Assistant, built with Next.js 16.5.3 (App Router), React 19, TypeScript, and Tailwind CSS. It connects to an AI backend through a single configurable URL (`NEXT_PUBLIC_API_URL`) and renders replies in a modern chat interface.
 
 **Live demo:** https://my-tea-app-psi.vercel.app
 
@@ -85,8 +85,8 @@ Content-Type: application/json
 
 ## Tech Stack
 
-- **Next.js 14.2** (App Router) — React framework with static prerendering
-- **React 18** — client-side chat state
+- **Next.js 16.5.3** (App Router) — React framework with static prerendering
+- **React 19** — client-side chat state
 - **TypeScript** (strict) — type safety throughout
 - **Tailwind CSS** — responsive utility-first styling
 - **Inter** via `next/font/google` — optimized typography
@@ -95,7 +95,7 @@ Content-Type: application/json
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.9+
 - A compatible AI backend exposing `POST /chat` (optional for UI-only local preview; without it the chat shows the fallback message)
 
 ### 1. Install dependencies
