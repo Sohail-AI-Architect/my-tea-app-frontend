@@ -11,6 +11,12 @@ A clean, responsive AI chat frontend for the Tea App AI Assistant, built with Ne
 
 **Live demo:** https://my-tea-app-psi.vercel.app
 
+## Try the demo
+
+Ask how brewing time changes for green and black tea. Follow the request contract to see what the frontend expects when the service is unavailable.
+
+[Open the demo](https://my-tea-app-psi.vercel.app) · [Inspect CI runs](https://github.com/Sohail-AI-Architect/my-tea-app-frontend/actions)
+
 ## The Problem
 
 Shipping an AI assistant for a tea business needs a fast, dependable chat surface — without hard-coding backend URLs or exposing server credentials in the browser.
@@ -90,6 +96,17 @@ Content-Type: application/json
 - **TypeScript** (strict) — type safety throughout
 - **Tailwind CSS** — responsive utility-first styling
 - **Inter** via `next/font/google` — optimized typography
+
+<details>
+<summary>Blank configuration checklist</summary>
+
+Copy only the settings you need into local environment files. Keep credentials outside Git.
+
+| Template | Variable | Local value |
+| --- | --- | --- |
+| [.env.example](.env.example) | `NEXT_PUBLIC_API_URL` | |
+
+</details>
 
 ## Setup
 
